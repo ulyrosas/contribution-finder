@@ -71,12 +71,22 @@ export default function SkillSelector({ onSearch, loading }) {
                 key={skill}
                 onClick={() => handleToggle(skill)}
                 aria-pressed={isSelected}
-                className="px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm sm:text-base"
+                className="px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 text-sm sm:text-base outline-none"
+                onFocus={(e) => {
+                  if (!isSelected) {
+                    e.target.style.outline = '2px solid #22C55E';
+                    e.target.style.outlineOffset = '2px';
+                  }
+                }}
+                onBlur={(e) => {
+                  e.target.style.outline = 'none';
+                }}
                 style={isSelected ? {
                   backgroundColor: colors.bg,
                   color: '#0F172A',
                   boxShadow: `0 0 20px ${colors.glow}`,
                   fontWeight: 'bold',
+                  outline: 'none',
                 } : {
                   backgroundColor: '#1E293B',
                   color: '#F1F5F9',
