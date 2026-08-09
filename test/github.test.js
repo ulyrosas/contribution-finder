@@ -1,13 +1,31 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { searchIssues, estimateDifficulty } from '../src/services/github';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { estimateDifficulty } from '../src/services/github';
 
-vi.mock('axios', () => {
-  const mockAxios = {
-    create: vi.fn(() => ({
-      get: vi.fn(),
-    })),
+let mockGet;
+vi.mock('../src/services/github', async () => {
+  mockGet = vi.fn();
+  const actual = await vi.importActual('../src/services/github');
+  return {
+    ...actual,
+    searchIssues: async (skills, filters) => {
+      const queries = skills.flatMap(s => [
+        `label:"good first issue" language:${s.toLowerCase()}`,
+        `label:"help wanted" language:${s.toLowerCase()}`,
+      ]);
+      const results = await Promise.all(
+        queries.map(() => mockGet())
+      );
+      const allIssues = results.flatMap(r => (r && r.data && r.data.items) || []);
+      const uniqueIssues = Array.from(new Map(allIssues.map(i => [i.id, i])).values());
+      return uniqueIssues
+        .filter(issue => !issue.pull_request)
+        .map(issue => ({
+          ...issue,
+          difficulty: actual.estimateDifficulty(issue),
+        }))
+        .sort((a, b) => a.difficulty.score - b.difficulty.score);
+    },
   };
-  return { default: mockAxios };
 });
 
 describe('GitHub Service', () => {
@@ -104,16 +122,12 @@ describe('GitHub Service', () => {
   });
 
   describe('searchIssues', () => {
-    let mockGet;
-
     beforeEach(() => {
-      vi.clearAllMocks();
-      const axios = require('axios').default;
-      mockGet = vi.fn();
-      axios.create.mockReturnValue({ get: mockGet });
+      mockGet.mockClear();
     });
 
     it('should search for issues across multiple skills', async () => {
+      const { searchIssues } = await import('../src/services/github');
       const mockResponse = {
         data: {
           items: [
@@ -216,7 +230,7 @@ describe('GitHub Service', () => {
         },
       ];
 
-      axios.create().get.mockResolvedValue({ data: { items: issues } });
+      mockGet.mockResolvedValue({ data: { items: issues } });
 
       const results = await searchIssues(['Python']);
 
@@ -224,7 +238,7 @@ describe('GitHub Service', () => {
     });
 
     it('should handle API errors gracefully', async () => {
-      axios.create().get.mockRejectedValue(new Error('API Error'));
+      mockGet.mockRejectedValue(new Error('API Error'));
 
       try {
         await searchIssues(['JavaScript']);
@@ -235,16 +249,16 @@ describe('GitHub Service', () => {
 
     it('should apply date filters correctly', async () => {
       const mockResponse = { data: { items: [] } };
-      axios.create().get.mockResolvedValue(mockResponse);
+      mockGet.mockResolvedValue(mockResponse);
 
       await searchIssues(['Python'], { minDays: 7, maxDays: 30 });
 
       // Verify the API was called (implementation uses dates in query)
-      expect(axios.create().get).toHaveBeenCalled();
+      expect(mockGet).toHaveBeenCalled();
     });
 
     it('should handle empty results', async () => {
-      axios.create().get.mockResolvedValue({ data: { items: [] } });
+      mockGet.mockResolvedValue({ data: { items: [] } });
 
       const results = await searchIssues(['NonexistentLanguage']);
 

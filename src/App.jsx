@@ -7,7 +7,7 @@ import { searchIssues } from './services/github';
 
 function App() {
   const [skills, setSkills] = useState([]);
-  const [issues, setIssues] = useState([]);
+  const [allIssues, setAllIssues] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ difficulty: null, minDays: 0, maxDays: 365 });
@@ -23,8 +23,8 @@ function App() {
     setError('');
 
     try {
-      const results = await searchIssues(selectedSkills, filters);
-      setIssues(results);
+      const results = await searchIssues(selectedSkills, {});
+      setAllIssues(results);
     } catch (err) {
       setError('Failed to fetch issues. Check your GitHub token or try again.');
       console.error(err);
@@ -32,6 +32,28 @@ function App() {
       setLoading(false);
     }
   };
+
+  const applyFilters = (issues, filters) => {
+    return issues.filter(issue => {
+      if (filters.difficulty) {
+        const difficulties = ['Beginner', 'Easy', 'Medium', 'Hard', 'Expert'];
+        const issueIndex = difficulties.indexOf(issue.difficulty.level);
+        const filterIndex = difficulties.indexOf(filters.difficulty);
+        if (issueIndex > filterIndex) return false;
+      }
+
+      const issueDate = new Date(issue.updated_at);
+      const now = new Date();
+      const daysSinceUpdate = (now - issueDate) / (1000 * 60 * 60 * 24);
+      if (daysSinceUpdate < filters.minDays || daysSinceUpdate > filters.maxDays) {
+        return false;
+      }
+
+      return true;
+    });
+  };
+
+  const filteredIssues = applyFilters(allIssues, filters);
 
   return (
     <div className="min-h-dvh bg-slate-950 text-slate-100 selection:bg-green-500 selection:text-slate-950">
@@ -78,14 +100,16 @@ function App() {
           </div>
         )}
 
-        {!loading && issues.length > 0 && (
-          <IssueList issues={issues} filters={filters} />
+        {!loading && filteredIssues.length > 0 && (
+          <IssueList issues={filteredIssues} />
         )}
 
-        {!loading && skills.length > 0 && issues.length === 0 && !error && (
+        {!loading && skills.length > 0 && filteredIssues.length === 0 && !error && (
           <div className="text-center py-16 sm:py-20">
             <p className="text-slate-400 text-sm sm:text-base">
-              No issues found matching your criteria. Try adjusting your filters or selecting different skills.
+              {allIssues.length === 0
+                ? 'No issues found. Try adjusting your filters or selecting different skills.'
+                : 'No issues match your current filters. Try adjusting them.'}
             </p>
           </div>
         )}
