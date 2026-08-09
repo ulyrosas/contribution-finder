@@ -49,8 +49,8 @@ export default function SkillSelector({ onSearch, loading }) {
               aria-pressed={selected.includes(skill)}
               className={`px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm sm:text-base ${
                 selected.includes(skill)
-                  ? 'bg-green-500 text-slate-950 shadow-lg hover:bg-green-400'
-                  : 'bg-slate-800 text-slate-100 border border-slate-700 hover:border-green-500 hover:bg-slate-700'
+                  ? 'bg-green-500 text-slate-950 shadow-lg shadow-green-500/50 hover:bg-green-400 font-bold'
+                  : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
               }`}
             >
               {skill}

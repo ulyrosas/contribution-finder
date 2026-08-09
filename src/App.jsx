@@ -64,7 +64,7 @@ function App() {
           </p>
         </header>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 mb-8 focus-within:ring-2 focus-within:ring-green-500 focus-within:ring-offset-2 focus-within:ring-offset-slate-950 transition-all">
+        <div className="bg-slate-900 rounded-xl shadow-2xl p-6 sm:p-8 mb-8 focus-within:ring-2 focus-within:ring-green-500 focus-within:ring-offset-2 focus-within:ring-offset-slate-950 transition-all">
           <SkillSelector onSearch={handleSearch} loading={loading} />
         </div>
 
