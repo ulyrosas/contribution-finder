@@ -1,3 +1,4 @@
+import React from 'react';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
 
 export default function Filters({ filters, onFilterChange, allIssues = [] }) {

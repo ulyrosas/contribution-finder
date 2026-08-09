@@ -1,4 +1,5 @@
 import { beforeAll, afterEach, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 
 // Mock axios globally
 vi.mock('axios', () => {

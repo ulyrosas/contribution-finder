@@ -1,3 +1,4 @@
+import React from 'react';
 import IssueCard from './IssueCard';
 import { SparklesIcon } from '@heroicons/react/20/solid';
 

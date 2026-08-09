@@ -1,3 +1,4 @@
+import React from 'react';
 import { ArrowTopRightOnSquareIcon, ChatBubbleLeftIcon, ClockIcon, CalendarIcon } from '@heroicons/react/20/solid';
 
 export default function IssueCard({ issue }) {

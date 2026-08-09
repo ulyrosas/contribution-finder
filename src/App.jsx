@@ -36,10 +36,7 @@ function App() {
   const applyFilters = (issues, filters) => {
     return issues.filter(issue => {
       if (filters.difficulty) {
-        const difficulties = ['Beginner', 'Easy', 'Medium', 'Hard', 'Expert'];
-        const issueIndex = difficulties.indexOf(issue.difficulty.level);
-        const filterIndex = difficulties.indexOf(filters.difficulty);
-        if (issueIndex > filterIndex) return false;
+        if (issue.difficulty.level !== filters.difficulty) return false;
       }
 
       const issueDate = new Date(issue.updated_at);
