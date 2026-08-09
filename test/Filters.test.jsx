@@ -1,18 +1,19 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Filters from '../src/components/Filters';
 
 describe('Filters Component', () => {
-  const mockFilters = {
-    difficulty: null,
-    minDays: 0,
-    maxDays: 365,
-  };
-  const mockOnFilterChange = vi.fn();
+  let mockFilters;
+  let mockOnFilterChange;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    mockFilters = {
+      difficulty: null,
+      minDays: 0,
+      maxDays: 365,
+    };
+    mockOnFilterChange = vi.fn();
   });
 
   it('should render all difficulty level buttons', () => {

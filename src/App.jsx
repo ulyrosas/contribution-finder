@@ -73,7 +73,7 @@ function App() {
 
         {skills.length > 0 && (
           <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 mb-8">
-            <Filters filters={filters} onFilterChange={setFilters} />
+            <Filters filters={filters} onFilterChange={setFilters} allIssues={allIssues} />
           </div>
         )}
 

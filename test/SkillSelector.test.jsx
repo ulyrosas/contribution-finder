@@ -1,13 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SkillSelector from '../src/components/SkillSelector';
 
 describe('SkillSelector Component', () => {
-  const mockOnSearch = vi.fn();
+  let mockOnSearch;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    mockOnSearch = vi.fn();
   });
 
   it('should render all common skills as buttons', () => {
