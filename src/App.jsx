@@ -34,39 +34,47 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-8">
-      <div className="max-w-4xl mx-auto">
-        <header className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-slate-900 dark:text-white mb-4">
+    <div className="min-h-dvh bg-slate-950 text-slate-100 selection:bg-green-500 selection:text-slate-950">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <header className="text-center mb-12 sm:mb-16">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-50 mb-3 sm:mb-4 tracking-tight">
             Contribution Finder
           </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-300">
-            Find open source issues that match your skills
+          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+            Discover open source issues matched to your skills. Get difficulty estimates and start contributing today.
           </p>
         </header>
 
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8 mb-8">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 mb-8 focus-within:ring-2 focus-within:ring-green-500 focus-within:ring-offset-2 focus-within:ring-offset-slate-950 transition-all">
           <SkillSelector onSearch={handleSearch} loading={loading} />
         </div>
 
         {skills.length > 0 && (
-          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8 mb-8">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 mb-8">
             <Filters filters={filters} onFilterChange={setFilters} />
           </div>
         )}
 
         {error && (
-          <div className="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-800 dark:text-red-200 px-4 py-3 rounded mb-8">
-            {error}
+          <div role="alert" aria-live="polite" className="bg-red-950 border-l-4 border-red-500 text-red-100 px-4 sm:px-6 py-4 rounded-lg mb-8 flex items-start gap-3">
+            <span className="text-xl mt-0.5">⚠️</span>
+            <div>
+              <p className="font-semibold">Error</p>
+              <p className="text-sm text-red-200 mt-1">{error}</p>
+            </div>
           </div>
         )}
 
         {loading && (
-          <div className="text-center py-12">
-            <div className="inline-block">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+          <div className="flex flex-col items-center justify-center py-16 sm:py-20">
+            <div className="relative w-12 h-12 sm:w-16 sm:h-16 mb-4">
+              <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full animate-spin"
+                   style={{ maskImage: 'radial-gradient(circle at center, transparent 40%, black 60%)' }}>
+              </div>
             </div>
-            <p className="text-slate-600 dark:text-slate-400 mt-4">Searching for issues...</p>
+            <p className="text-slate-400 text-center text-sm sm:text-base">
+              Searching for issues that match your skills...
+            </p>
           </div>
         )}
 
@@ -75,9 +83,9 @@ function App() {
         )}
 
         {!loading && skills.length > 0 && issues.length === 0 && !error && (
-          <div className="text-center py-12">
-            <p className="text-slate-600 dark:text-slate-400">
-              No issues found. Try adjusting your filters or skills.
+          <div className="text-center py-16 sm:py-20">
+            <p className="text-slate-400 text-sm sm:text-base">
+              No issues found matching your criteria. Try adjusting your filters or selecting different skills.
             </p>
           </div>
         )}

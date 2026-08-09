@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDownIcon, PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 const COMMON_SKILLS = [
   'JavaScript', 'Python', 'Java', 'Go', 'Rust', 'C++',
@@ -33,61 +34,80 @@ export default function SkillSelector({ onSearch, loading }) {
   };
 
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+    <fieldset>
+      <legend className="text-lg sm:text-2xl font-bold text-slate-50 mb-6">
         Select Your Skills
-      </h2>
+      </legend>
 
-      <div className="mb-6 flex flex-wrap gap-3">
-        {COMMON_SKILLS.map(skill => (
-          <button
-            key={skill}
-            onClick={() => handleToggle(skill)}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              selected.includes(skill)
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-600'
-            }`}
-          >
-            {skill}
-          </button>
-        ))}
+      <div className="mb-8">
+        <label htmlFor="skill-buttons" className="sr-only">Popular skills</label>
+        <div id="skill-buttons" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+          {COMMON_SKILLS.map(skill => (
+            <button
+              key={skill}
+              onClick={() => handleToggle(skill)}
+              aria-pressed={selected.includes(skill)}
+              className={`px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm sm:text-base ${
+                selected.includes(skill)
+                  ? 'bg-green-500 text-slate-950 shadow-lg hover:bg-green-400'
+                  : 'bg-slate-800 text-slate-100 border border-slate-700 hover:border-green-500 hover:bg-slate-700'
+              }`}
+            >
+              {skill}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mb-6 flex gap-2">
-        <input
-          type="text"
-          value={custom}
-          onChange={(e) => setCustom(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && handleAddCustom()}
-          placeholder="Add custom skill..."
-          className="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
-        />
-        <button
-          onClick={handleAddCustom}
-          className="px-4 py-2 bg-slate-300 dark:bg-slate-600 text-slate-900 dark:text-white rounded-lg hover:bg-slate-400 dark:hover:bg-slate-500 font-medium"
-        >
-          Add
-        </button>
+      <div className="mb-8">
+        <label htmlFor="custom-skill" className="block text-sm font-semibold text-slate-300 mb-2">
+          Add Custom Skill
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="custom-skill"
+            type="text"
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && handleAddCustom()}
+            placeholder="e.g., Elixir, Kubernetes..."
+            aria-describedby="custom-help"
+            className="flex-1 px-3 sm:px-4 py-2 sm:py-3 border border-slate-700 rounded-lg bg-slate-800 text-slate-50 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-sm sm:text-base"
+          />
+          <button
+            onClick={handleAddCustom}
+            aria-label="Add custom skill"
+            className="px-3 sm:px-4 py-2 sm:py-3 bg-green-600 hover:bg-green-500 text-slate-950 font-semibold rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 flex items-center gap-1 text-sm sm:text-base"
+          >
+            <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline">Add</span>
+          </button>
+        </div>
+        <p id="custom-help" className="text-xs sm:text-sm text-slate-400 mt-1">
+          Press Enter or click Add to add custom skills
+        </p>
       </div>
 
       {selected.length > 0 && (
-        <div className="mb-6">
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">Selected: {selected.length}</p>
+        <div className="mb-8 p-4 bg-slate-800 border border-slate-700 rounded-lg">
+          <p className="text-xs sm:text-sm font-semibold text-slate-300 mb-3">
+            Selected Skills ({selected.length})
+          </p>
           <div className="flex flex-wrap gap-2">
             {selected.map(skill => (
-              <span
+              <div
                 key={skill}
-                className="inline-flex items-center gap-2 bg-purple-100 dark:bg-purple-900 text-purple-900 dark:text-purple-100 px-3 py-1 rounded-full text-sm"
+                className="inline-flex items-center gap-2 bg-green-900 text-green-100 px-3 py-1.5 rounded-full text-sm border border-green-700"
               >
-                {skill}
+                <span>{skill}</span>
                 <button
                   onClick={() => handleRemove(skill)}
-                  className="font-bold hover:text-purple-700 dark:hover:text-purple-300"
+                  aria-label={`Remove ${skill}`}
+                  className="hover:text-green-50 focus:outline-none focus:ring-1 focus:ring-green-300 rounded"
                 >
-                  ×
+                  <XMarkIcon className="w-4 h-4" />
                 </button>
-              </span>
+              </div>
             ))}
           </div>
         </div>
@@ -96,10 +116,20 @@ export default function SkillSelector({ onSearch, loading }) {
       <button
         onClick={() => onSearch(selected)}
         disabled={!selected.length || loading}
-        className="w-full px-6 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-400 text-white font-bold rounded-lg transition-colors"
+        className="w-full px-6 py-3 sm:py-4 bg-green-500 hover:bg-green-400 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-bold rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 focus:ring-offset-slate-900 text-base sm:text-lg min-h-12 flex items-center justify-center"
       >
-        {loading ? 'Searching...' : 'Find Issues'}
+        {loading ? (
+          <>
+            <span className="inline-block w-4 h-4 mr-2 animate-spin border-2 border-slate-950 border-t-transparent rounded-full"></span>
+            Searching...
+          </>
+        ) : (
+          <>
+            <ChevronDownIcon className="w-5 h-5 mr-2" />
+            Find Issues ({selected.length})
+          </>
+        )}
       </button>
-    </div>
+    </fieldset>
   );
 }
