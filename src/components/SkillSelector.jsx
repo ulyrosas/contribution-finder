@@ -7,6 +7,27 @@ const COMMON_SKILLS = [
   'TypeScript', 'C#', 'PHP', 'Ruby', 'Swift', 'Kotlin',
 ];
 
+const SKILL_COLORS = {
+  'JavaScript': { bg: '#EAB308', glow: '#EAB30866' },
+  'Python': { bg: '#3B82F6', glow: '#3B82F666' },
+  'Java': { bg: '#F97316', glow: '#F9731666' },
+  'Go': { bg: '#06B6D4', glow: '#06B6D466' },
+  'Rust': { bg: '#DC2626', glow: '#DC262666' },
+  'C++': { bg: '#2563EB', glow: '#2563EB66' },
+  'React': { bg: '#22D3EE', glow: '#22D3EE66' },
+  'Vue': { bg: '#16A34A', glow: '#16A34A66' },
+  'Next.js': { bg: '#475569', glow: '#47556966' },
+  'Node.js': { bg: '#22C55E', glow: '#22C55E66' },
+  'Django': { bg: '#15803D', glow: '#15803D66' },
+  'Flask': { bg: '#64748B', glow: '#64748B66' },
+  'TypeScript': { bg: '#2563EB', glow: '#2563EB66' },
+  'C#': { bg: '#9333EA', glow: '#933EA66' },
+  'PHP': { bg: '#4F46E5', glow: '#4F46E566' },
+  'Ruby': { bg: '#B91C1C', glow: '#B91C1C66' },
+  'Swift': { bg: '#EA580C', glow: '#EA580C66' },
+  'Kotlin': { bg: '#A855F7', glow: '#A855F766' },
+};
+
 export default function SkillSelector({ onSearch, loading }) {
   const [selected, setSelected] = useState([]);
   const [custom, setCustom] = useState('');
@@ -42,20 +63,29 @@ export default function SkillSelector({ onSearch, loading }) {
       <div className="mb-8">
         <label htmlFor="skill-buttons" className="sr-only">Popular skills</label>
         <div id="skill-buttons" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-          {COMMON_SKILLS.map(skill => (
-            <button
-              key={skill}
-              onClick={() => handleToggle(skill)}
-              aria-pressed={selected.includes(skill)}
-              className={`px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm sm:text-base ${
-                selected.includes(skill)
-                  ? 'bg-green-500 text-slate-950 shadow-lg shadow-green-500/50 hover:bg-green-400 font-bold'
-                  : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
-              }`}
-            >
-              {skill}
-            </button>
-          ))}
+          {COMMON_SKILLS.map(skill => {
+            const colors = SKILL_COLORS[skill] || SKILL_COLORS['JavaScript'];
+            const isSelected = selected.includes(skill);
+            return (
+              <button
+                key={skill}
+                onClick={() => handleToggle(skill)}
+                aria-pressed={isSelected}
+                className="px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 text-sm sm:text-base"
+                style={isSelected ? {
+                  backgroundColor: colors.bg,
+                  color: '#0F172A',
+                  boxShadow: `0 0 20px ${colors.glow}`,
+                  fontWeight: 'bold',
+                } : {
+                  backgroundColor: '#1E293B',
+                  color: '#F1F5F9',
+                }}
+              >
+                {skill}
+              </button>
+            );
+          })}
         </div>
       </div>
 
