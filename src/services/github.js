@@ -1,11 +1,8 @@
 import axios from 'axios';
 
-const GITHUB_API = 'https://api.github.com';
-const token = import.meta.env.VITE_GITHUB_TOKEN;
-
+// ponytail: token lives server-side in the Worker; this hits our own proxy instead of api.github.com directly
 const client = axios.create({
-  baseURL: GITHUB_API,
-  headers: token ? { Authorization: `token ${token}` } : {},
+  baseURL: '/contribution-finder/api/gh',
 });
 
 export const searchIssues = async (skills, filters = {}) => {
