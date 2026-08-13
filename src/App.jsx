@@ -11,6 +11,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ difficulty: null, minDays: 0, maxDays: 365 });
+  const [compactMode, setCompactMode] = useState(false);
 
   const handleSearch = async (selectedSkills) => {
     if (!selectedSkills.length) {
@@ -53,103 +54,88 @@ function App() {
   const filteredIssues = applyFilters(allIssues, filters);
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900 text-slate-100 selection:bg-green-500 selection:text-slate-950 relative overflow-hidden">
-      {/* Mesh gradient background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full mix-blend-screen filter blur-3xl animate-pulse" style={{animationDuration: '8s'}}></div>
-        <div className="absolute bottom-32 right-1/3 w-96 h-96 bg-green-500/5 rounded-full mix-blend-screen filter blur-3xl" style={{animationDelay: '2s', animation: 'pulse 8s infinite'}}></div>
+    <div className="min-h-dvh bg-slate-50 text-slate-800 selection:bg-slate-800 selection:text-white">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <button
+          onClick={() => setCompactMode(!compactMode)}
+          className="p-2 rounded-md border border-slate-300 text-slate-500 hover:text-slate-800 hover:border-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+          title={compactMode ? 'Switch to expanded view' : 'Switch to compact view'}
+          aria-label={compactMode ? 'Expanded view' : 'Compact view'}
+        >
+          {compactMode ? (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8zM12 8a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V8zM4 16a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM12 16a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4z" />
+            </svg>
+          )}
+        </button>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 relative z-10">
-        {/* Hero Section */}
-        <header className="text-center mb-20 sm:mb-32 will-change-transform">
-          <div className="inline-block mb-4 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-sm">
-            <span className="text-xs sm:text-sm font-semibold tracking-widest text-emerald-300 uppercase">
+      <div className={`${compactMode ? 'max-w-7xl' : 'max-w-4xl'} mx-auto px-4 sm:px-6 lg:px-8 ${compactMode ? 'py-4 sm:py-6' : 'py-12 sm:py-16'}`}>
+        {!compactMode && (
+          <header className="text-center mb-16">
+            <p className="text-xs font-semibold tracking-[0.15em] text-slate-500 uppercase mb-3">
               Open Source Discovery
-            </span>
-          </div>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-50 mb-6 sm:mb-8 tracking-tight leading-tight opacity-0 animate-fade-up" style={{animationDelay: '100ms'}}>
-            Contribution<br />Finder
-          </h1>
-          <p className="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed opacity-0 animate-fade-up" style={{animationDelay: '200ms'}}>
-            Discover issues matched to your expertise. Get difficulty estimates and start contributing to open source today.
-          </p>
-        </header>
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
+              Contribution Finder
+            </h1>
+          </header>
+        )}
 
-        {/* Skill Selector Card - Double Bezel */}
-        <div className="mb-12 opacity-0 animate-fade-up" style={{animationDelay: '300ms'}}>
-          <div className="p-1.5 sm:p-2 rounded-[2rem] bg-gradient-to-br from-white/5 to-white/0 border border-white/10 backdrop-blur-xl shadow-2xl">
-            <div className="p-6 sm:p-8 rounded-[calc(2rem-0.375rem)] bg-slate-900/80 backdrop-blur-2xl">
-              <SkillSelector onSearch={handleSearch} loading={loading} />
-            </div>
-          </div>
+        <div className={`${compactMode ? 'mb-4' : 'mb-10'} rounded-lg border border-slate-200 bg-white ${compactMode ? 'p-4' : 'p-6 sm:p-8'}`}>
+          <SkillSelector onSearch={handleSearch} loading={loading} compact={compactMode} />
         </div>
 
-        {/* Filters Card - Double Bezel */}
         {skills.length > 0 && (
-          <div className="mb-12 opacity-0 animate-fade-up" style={{animationDelay: '400ms'}}>
-            <div className="p-1.5 sm:p-2 rounded-[2rem] bg-gradient-to-br from-white/5 to-white/0 border border-white/10 backdrop-blur-xl shadow-xl">
-              <div className="p-6 sm:p-8 rounded-[calc(2rem-0.375rem)] bg-slate-900/60 backdrop-blur-2xl">
-                <Filters filters={filters} onFilterChange={setFilters} allIssues={allIssues} />
-              </div>
-            </div>
+          <div className={`${compactMode ? 'mb-4' : 'mb-10'} rounded-lg border border-slate-200 bg-white ${compactMode ? 'p-4' : 'p-6 sm:p-8'}`}>
+            <Filters filters={filters} onFilterChange={setFilters} allIssues={allIssues} compact={compactMode} />
           </div>
         )}
 
-        {/* Error State */}
         {error && (
-          <div role="alert" aria-live="polite" className="mb-12 p-1 rounded-2xl bg-gradient-to-r from-red-500/20 to-orange-500/10 border border-red-500/30 backdrop-blur-xl">
-            <div className="p-4 sm:p-6 rounded-[calc(2rem-0.25rem)] bg-red-950/40">
-              <div className="flex items-start gap-3">
-                <span className="text-2xl mt-0.5 animate-bounce">⚠️</span>
-                <div>
-                  <p className="font-semibold text-red-100">Error</p>
-                  <p className="text-sm text-red-200 mt-1">{error}</p>
-                </div>
+          <div role="alert" aria-live="assertive" className="mb-8 p-4 sm:p-5 rounded-lg border border-red-200 bg-red-50">
+            <div className="flex items-start gap-3">
+              <svg className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+              <div>
+                <p className="font-semibold text-red-800 text-sm sm:text-base">Couldn't fetch issues</p>
+                <p className="text-xs sm:text-sm text-red-700 mt-1">{error}</p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Loading Spinner */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-24 sm:py-32">
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 mb-6">
-              <svg className="w-full h-full animate-spin" style={{animationDuration: '2.5s'}} viewBox="0 0 100 100">
-                <defs>
-                  <linearGradient id="spinner" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style={{stopColor: '#10b981', stopOpacity: 1}} />
-                    <stop offset="100%" style={{stopColor: '#06b6d4', stopOpacity: 0.3}} />
-                  </linearGradient>
-                </defs>
-                <circle cx="50" cy="50" r="40" fill="none" stroke="url(#spinner)" strokeWidth="3" strokeDasharray="251" strokeDashoffset="0" />
-              </svg>
-            </div>
-            <p className="text-slate-400 text-center text-base sm:text-lg font-medium">
+          <div className="flex flex-col items-center justify-center py-20">
+            <div className="w-8 h-8 border-2 border-slate-300 border-t-slate-700 rounded-full animate-spin mb-4"></div>
+            <p className="text-slate-600 text-sm sm:text-base font-medium">
               Searching for issues...
+            </p>
+            <p className="text-slate-400 text-xs sm:text-sm mt-1">
+              Analyzing {skills.length} {skills.length === 1 ? 'skill' : 'skills'}
             </p>
           </div>
         )}
 
-        {/* Results */}
         {!loading && filteredIssues.length > 0 && (
-          <div className="opacity-0 animate-fade-up" style={{animationDelay: '300ms'}}>
-            <IssueList issues={filteredIssues} />
-          </div>
+          <IssueList issues={filteredIssues} compact={compactMode} />
         )}
 
-        {/* Empty State */}
         {!loading && skills.length > 0 && filteredIssues.length === 0 && !error && (
-          <div className="text-center py-24 sm:py-32 opacity-0 animate-fade-up">
-            <div className="inline-block p-1.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl mb-6">
-              <div className="p-6 rounded-[calc(2rem-0.375rem)]">
-                <p className="text-slate-400 text-base sm:text-lg">
-                  {allIssues.length === 0
-                    ? 'No issues found. Try different skills.'
-                    : 'No issues match your filters. Adjust and try again.'}
-                </p>
-              </div>
-            </div>
+          <div className="text-center py-20 border border-dashed border-slate-300 rounded-lg">
+            <p className="text-slate-700 text-base font-medium mb-1">
+              {allIssues.length === 0 ? 'No issues found' : 'No matches'}
+            </p>
+            <p className="text-slate-500 text-sm">
+              {allIssues.length === 0
+                ? 'Try searching with different skills or broaden your search.'
+                : 'Adjust your filters to see more results.'}
+            </p>
           </div>
         )}
       </div>

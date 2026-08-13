@@ -1,7 +1,7 @@
 import React from 'react';
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
 
-export default function Filters({ filters, onFilterChange, allIssues = [] }) {
+export default function Filters({ filters, onFilterChange, allIssues = [], compact = false }) {
   const difficulties = ['Beginner', 'Easy', 'Medium', 'Hard', 'Expert'];
 
   const handleDifficultyChange = (level) => {
@@ -34,52 +34,47 @@ export default function Filters({ filters, onFilterChange, allIssues = [] }) {
     }).length;
   };
 
-  const difficultyBadgeColors = {
-    'Beginner': 'bg-emerald-900/50 border-emerald-700 text-emerald-100 hover:bg-emerald-800/50',
-    'Easy': 'bg-blue-900/50 border-blue-700 text-blue-100 hover:bg-blue-800/50',
-    'Medium': 'bg-amber-900/50 border-amber-700 text-amber-100 hover:bg-amber-800/50',
-    'Hard': 'bg-orange-900/50 border-orange-700 text-orange-100 hover:bg-orange-800/50',
-    'Expert': 'bg-red-900/50 border-red-700 text-red-100 hover:bg-red-800/50',
-  };
-
   return (
     <fieldset>
-      <legend className="flex items-center gap-2 text-lg sm:text-xl font-bold text-slate-50 mb-6">
-        <AdjustmentsHorizontalIcon className="w-5 h-5" aria-hidden="true" />
+      <legend className={`flex items-center gap-2 ${compact ? 'text-sm sm:text-base' : 'text-lg'} font-semibold text-slate-900 ${compact ? 'mb-3' : 'mb-6'}`}>
+        <AdjustmentsHorizontalIcon className={`${compact ? 'w-4 h-4' : 'w-5 h-5'} text-slate-500`} aria-hidden="true" />
         Filters
       </legend>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className={`grid ${compact ? 'grid-cols-1 sm:grid-cols-2 gap-4' : 'grid-cols-1 lg:grid-cols-2 gap-6'}`}>
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <label className="block text-sm font-semibold text-slate-300">
+          <div className="flex items-center justify-between mb-3">
+            <label className="block text-sm font-medium text-slate-600">
               Difficulty Level
             </label>
             {filters.difficulty && (
               <button
                 onClick={() => onFilterChange({ ...filters, difficulty: null })}
-                className="text-xs text-green-400 hover:text-green-300 underline focus:outline-none focus:ring-1 focus:ring-green-500 rounded px-2 py-1"
+                className="text-xs text-slate-500 hover:text-slate-800 underline focus:outline-none focus:ring-1 focus:ring-slate-400 rounded px-1"
               >
                 Clear
               </button>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {difficulties.map(level => {
+            {difficulties.map((level) => {
               const count = getCountByDifficulty(level);
+              const active = filters.difficulty === level;
               return (
                 <button
                   key={level}
                   onClick={() => handleDifficultyChange(level)}
-                  aria-pressed={filters.difficulty === level}
-                  className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-150 border focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-slate-900 ${
-                    filters.difficulty === level
-                      ? 'bg-green-500 border-green-400 text-slate-950 font-bold shadow-lg shadow-green-500/50'
-                      : `${difficultyBadgeColors[level]} border opacity-60 hover:opacity-100 ${count === 0 ? 'cursor-not-allowed opacity-30' : ''}`
-                  }`}
+                  aria-pressed={active}
                   disabled={count === 0}
+                  className={`px-3 py-1.5 rounded-md font-medium text-sm border transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-1 ${
+                    active
+                      ? 'bg-slate-800 border-slate-800 text-white'
+                      : count === 0
+                        ? 'bg-white border-slate-200 text-slate-300 cursor-not-allowed'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-400'
+                  }`}
                 >
-                  {level} {count > 0 && <span className="text-xs opacity-75">({count})</span>}
+                  {level} {count > 0 && <span className="text-xs opacity-70 ml-1">({count})</span>}
                 </button>
               );
             })}
@@ -87,14 +82,14 @@ export default function Filters({ filters, onFilterChange, allIssues = [] }) {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <label htmlFor="activity-filter" className="block text-sm font-semibold text-slate-300">
+          <div className="flex items-center justify-between mb-3">
+            <label htmlFor="activity-filter" className="block text-sm font-medium text-slate-600">
               Issue Activity
             </label>
             {(filters.minDays !== 0 || filters.maxDays !== 365) && (
               <button
                 onClick={() => onFilterChange({ ...filters, minDays: 0, maxDays: 365 })}
-                className="text-xs text-green-400 hover:text-green-300 underline focus:outline-none focus:ring-1 focus:ring-green-500 rounded px-2 py-1"
+                className="text-xs text-slate-500 hover:text-slate-800 underline focus:outline-none focus:ring-1 focus:ring-slate-400 rounded px-1"
               >
                 Clear
               </button>
@@ -104,7 +99,7 @@ export default function Filters({ filters, onFilterChange, allIssues = [] }) {
             id="activity-filter"
             onChange={handleDaysChange}
             value={`${filters.minDays}-${filters.maxDays}`}
-            className="w-full px-4 py-2.5 border border-slate-700 rounded-lg bg-slate-800 text-slate-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-sm sm:text-base"
+            className="w-full px-3 py-2.5 border border-slate-300 rounded-md bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400"
           >
             <option value="0-365">Any time ({allIssues.length})</option>
             <option value="0-30">Updated in last month ({getCountByActivity(0, 30)})</option>
